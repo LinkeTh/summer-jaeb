@@ -17,6 +17,7 @@ pub(crate) struct ListenerAttrs {
     pub retry_base_ms: Option<u64>,
     pub retry_max_ms: Option<u64>,
     pub dead_letter: Option<bool>,
+    pub priority: Option<i32>,
     /// Human-readable listener name. Defaults to the function name when unset.
     /// Set to `""` to opt out of automatic naming.
     pub name: Option<String>,
@@ -29,6 +30,7 @@ impl Parse for ListenerAttrs {
         let mut retry_base_ms = None;
         let mut retry_max_ms = None;
         let mut dead_letter = None;
+        let mut priority = None;
         let mut name = None;
 
         let pairs = Punctuated::<syn::MetaNameValue, Token![,]>::parse_terminated(input)?;
@@ -104,6 +106,26 @@ impl Parse for ListenerAttrs {
                         return Err(syn::Error::new_spanned(&pair.value, "expected bool"));
                     }
                 }
+                "priority" => {
+                    if priority.is_some() {
+                        return Err(syn::Error::new_spanned(&pair.path, "duplicate attribute `priority`"));
+                    }
+                    if let syn::Expr::Lit(syn::ExprLit { lit: syn::Lit::Int(lit), .. }) = &pair.value {
+                        priority = Some(lit.base10_parse()?);
+                    } else if let syn::Expr::Unary(syn::ExprUnary {
+                        op: syn::UnOp::Neg(_), expr, ..
+                    }) = &pair.value
+                    {
+                        if let syn::Expr::Lit(syn::ExprLit { lit: syn::Lit::Int(lit), .. }) = expr.as_ref() {
+                            let n: i32 = lit.base10_parse()?;
+                            priority = Some(-n);
+                        } else {
+                            return Err(syn::Error::new_spanned(&pair.value, "expected integer"));
+                        }
+                    } else {
+                        return Err(syn::Error::new_spanned(&pair.value, "expected integer"));
+                    }
+                }
                 "name" => {
                     if name.is_some() {
                         return Err(syn::Error::new_spanned(&pair.path, "duplicate attribute `name`"));
@@ -119,7 +141,7 @@ impl Parse for ListenerAttrs {
                         &pair.path,
                         format!(
                             "unknown attribute `{key}`, expected one of: retries, \
-                             retry_strategy, retry_base_ms, retry_max_ms, dead_letter, name"
+                             retry_strategy, retry_base_ms, retry_max_ms, dead_letter, priority, name"
                         ),
                     ));
                 }
@@ -132,19 +154,21 @@ impl Parse for ListenerAttrs {
             retry_base_ms,
             retry_max_ms,
             dead_letter,
+            priority,
             name,
         })
     }
 }
 
 impl ListenerAttrs {
-    /// Returns `true` if any failure-policy attribute was specified.
-    pub(crate) fn has_failure_policy(&self) -> bool {
+    /// Returns `true` if any subscription-policy attribute was specified.
+    pub(crate) fn has_subscription_policy(&self) -> bool {
         self.retries.is_some()
             || self.retry_strategy.is_some()
             || self.retry_base_ms.is_some()
             || self.retry_max_ms.is_some()
             || self.dead_letter.is_some()
+            || self.priority.is_some()
     }
 
     /// Returns `true` if any retry-related attribute was specified
@@ -182,6 +206,7 @@ mod tests {
         assert!(attrs.retry_base_ms.is_none());
         assert!(attrs.retry_max_ms.is_none());
         assert!(attrs.dead_letter.is_none());
+        assert!(attrs.priority.is_none());
         assert!(attrs.name.is_none());
     }
 
@@ -206,6 +231,18 @@ mod tests {
     }
 
     #[test]
+    fn parse_priority_positive() {
+        let attrs = parse_attrs("priority = 10").unwrap();
+        assert_eq!(attrs.priority, Some(10));
+    }
+
+    #[test]
+    fn parse_priority_negative() {
+        let attrs = parse_attrs("priority = -3").unwrap();
+        assert_eq!(attrs.priority, Some(-3));
+    }
+
+    #[test]
     fn parse_reject_duplicate_name() {
         let err = parse_attrs(r#"name = "a", name = "b""#).unwrap_err();
         assert!(err.to_string().contains("duplicate attribute `name`"));
@@ -218,9 +255,9 @@ mod tests {
     }
 
     #[test]
-    fn has_failure_policy_excludes_name() {
+    fn has_subscription_policy_excludes_name() {
         let attrs = parse_attrs(r#"name = "x""#).unwrap();
-        assert!(!attrs.has_failure_policy());
+        assert!(!attrs.has_subscription_policy());
         assert!(!attrs.has_retry_strategy_attrs());
     }
 
@@ -252,7 +289,7 @@ mod tests {
         assert_eq!(attrs.dead_letter, Some(false));
         assert_eq!(attrs.retry_base_ms, Some(200));
         assert_eq!(attrs.retry_strategy.as_deref(), Some("fixed"));
-        assert!(attrs.has_failure_policy());
+        assert!(attrs.has_subscription_policy());
         assert!(attrs.has_retry_strategy_attrs());
     }
 
@@ -269,5 +306,11 @@ mod tests {
     fn parse_reject_duplicate_retries() {
         let err = parse_attrs("retries = 1, retries = 2").unwrap_err();
         assert!(err.to_string().contains("duplicate attribute `retries`"));
+    }
+
+    #[test]
+    fn parse_reject_non_int_priority() {
+        let err = parse_attrs(r#"priority = "high""#).unwrap_err();
+        assert!(err.to_string().contains("expected integer"));
     }
 }
