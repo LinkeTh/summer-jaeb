@@ -8,6 +8,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-17
+
 ### Changed
 
 - summer-jaeb 0.9.0: requires jaeb 0.9 (breaking: `EventBus` and the re-exported jaeb types come from jaeb 0.9; see
