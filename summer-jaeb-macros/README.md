@@ -2,7 +2,7 @@
 
 [![crates.io](https://img.shields.io/crates/v/summer-jaeb-macros.svg)](https://crates.io/crates/summer-jaeb-macros)
 [![docs.rs](https://docs.rs/summer-jaeb-macros/badge.svg)](https://docs.rs/summer-jaeb-macros)
-[![license](https://img.shields.io/crates/l/summer-jaeb-macros.svg)](https://github.com/LinkeTh/jaeb/blob/main/LICENSE)
+[![license](https://img.shields.io/crates/l/summer-jaeb-macros.svg)](https://github.com/LinkeTh/summer-jaeb/blob/main/LICENSE)
 
 Proc-macro crate for
 [`summer-jaeb`](https://crates.io/crates/summer-jaeb).

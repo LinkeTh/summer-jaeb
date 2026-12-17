@@ -5,7 +5,7 @@ edition = "2024"
 authors = ["linket <t.linke@pripares.com>"]
 description = "Proc macros for summer-jaeb event listener auto-registration"
 license = "MIT"
-repository = "https://github.com/LinkeTh/jaeb"
+repository = "https://github.com/LinkeTh/summer-jaeb"
 readme = "README.md"
 rust-version = "1.96"
 

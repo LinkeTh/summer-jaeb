@@ -1,0 +1,12 @@
+[workspace]
+resolver = "3"
+members = [
+    "summer-jaeb",
+    "summer-jaeb-macros",
+    "jaeb-macro-support",
+    "examples/summer-jaeb-demo",
+]
+
+# Local development against an unreleased jaeb: uncomment to build against a sibling jaeb checkout.
+# [patch.crates-io]
+# jaeb = { path = "../jaeb" }

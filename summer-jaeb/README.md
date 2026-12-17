@@ -2,7 +2,7 @@
 
 [![crates.io](https://img.shields.io/crates/v/summer-jaeb.svg)](https://crates.io/crates/summer-jaeb)
 [![docs.rs](https://docs.rs/summer-jaeb/badge.svg)](https://docs.rs/summer-jaeb)
-[![license](https://img.shields.io/crates/l/summer-jaeb.svg)](https://github.com/LinkeTh/jaeb/blob/main/LICENSE)
+[![license](https://img.shields.io/crates/l/summer-jaeb.svg)](https://github.com/LinkeTh/summer-jaeb/blob/main/LICENSE)
 
 `summer-jaeb` integrates [`jaeb`](https://crates.io/crates/jaeb) with
 [summer-rs](https://crates.io/crates/summer) via a plugin and an
@@ -25,16 +25,16 @@ It provides:
 
 ```toml
 [dependencies]
-jaeb = "0.8"
+jaeb = "0.9"
 summer = "0.7"
-summer-jaeb = "0.8"
+summer-jaeb = "0.9"
 ```
 
 Optional metrics support:
 
 ```toml
 [dependencies]
-summer-jaeb = { version = "0.8", features = ["metrics"] }
+summer-jaeb = { version = "0.9", features = ["metrics"] }
 ```
 
 ## Usage
@@ -98,7 +98,7 @@ Publish events only after the database transaction committed (Spring's
 
 ```toml
 [dependencies]
-summer-jaeb = { version = "0.8", features = ["sqlx"] }
+summer-jaeb = { version = "0.9", features = ["sqlx"] }
 summer-sqlx = "0.7" # sqlx 0.9
 ```
 
@@ -134,7 +134,7 @@ without it the compiler reports ``no method named `record` found for struct `Eve
 
 ```toml
 [dev-dependencies]
-summer-jaeb = { version = "0.8", features = ["testing"] }
+summer-jaeb = { version = "0.9", features = ["testing"] }
 ```
 
 It forwards jaeb's `testing` feature (enabling it on your direct `jaeb` dependency works the same). See
